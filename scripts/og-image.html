@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+  Source for landing/og.png, the 1200×630 social preview. Regenerate after changing it:
+
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+    --hide-scrollbars --window-size=1200,630 --screenshot=landing/og.png "file://$PWD/scripts/og-image.html"
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    padding: 72px 88px 64px;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(ellipse 70% 80% at 18% 0%, #15372b 0%, #0a1813 55%, #060f0c 100%);
+    color: #ecf3f0;
+    font-family: "Inter var", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: absolute; inset: 0; opacity: .32;
+    background-image: linear-gradient(#22413a 1px, transparent 1px), linear-gradient(90deg, #22413a 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse 60% 75% at 20% 0%, #000, transparent 75%);
+  }
+  body > * { position: relative; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .wordmark { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 650; letter-spacing: -.02em; }
+  .mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid #2a5444; background: #0f2a20; }
+  .mark span { width: 14px; height: 14px; border-radius: 50%; background: #4ee3a2; box-shadow: 0 0 16px #4ee3a2aa; }
+  .pill { font-size: 19px; color: #a7bab3; padding: 9px 18px; border: 1.5px solid #22413a; border-radius: 99px; background: #0c1a15b3; }
+  h1 { margin-top: 64px; font-size: 92px; font-weight: 650; letter-spacing: -.05em; line-height: .98; }
+  .accent { background: linear-gradient(100deg, #7ff0bf 0%, #4ee3a2 45%, #2fb37a 100%); -webkit-background-clip: text; color: transparent; }
+  .sub { margin-top: 26px; font-size: 27px; color: #a7bab3; letter-spacing: -.01em; }
+  .sub b { color: #ecf3f0; font-weight: 600; }
+  .strip { margin-top: auto; display: grid; grid-template-columns: repeat(24, 1fr); gap: 7px; }
+  .strip i { height: 44px; border-radius: 5px; background: #32a875; }
+  .strip .y { background: #c3a842; box-shadow: 0 0 0 3px #060f0c, 0 0 0 5px #b9f7dc; }
+  .strip .n { background: #183028; }
+  .caption { display: flex; justify-content: space-between; margin-top: 16px; font-size: 18px; color: #748c83; }
+  .caption b { color: #c3a842; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="wordmark"><span class="mark"><span></span></span>TrueDown</div>
+    <div class="pill">Open source · Free on Cloudflare Workers</div>
+  </div>
+  <h1>Uptime alerts<br><span class="accent">you can trust.</span></h1>
+  <p class="sub">Monitoring and status pages on your own Cloudflare account,<br><b>quiet until something is really down.</b></p>
+  <div class="strip" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <i></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="n"></i>
+  </div>
+  <div class="caption"><span><b>One blip</b>: recorded, nobody paged</span><span>github.com/wilspi/truedown</span></div>
+</body>
+</html>

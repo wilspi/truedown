@@ -1,0 +1,19 @@
+# TrueDown
+
+> TrueDown is a free, open-source (MIT) uptime monitor and status page that runs on your own Cloudflare account, using Cloudflare Workers, D1 and Cron Triggers. It checks websites and APIs over HTTP and HTTPS, emails you only after three consecutive failed checks confirm an outage, and serves public status pages, including on your own domain. There is no server to run.
+
+## Key facts
+
+- Checks: HTTP and HTTPS every 1, 5 or 15 minutes, with an expected status range, a timeout, optional keyword matching and redirect handling.
+- Alerts: down and recovery emails through any authenticated SMTP relay on port 465 or 587. Three failures in a row confirm an outage; two passes in a row confirm recovery.
+- Status pages: a public homepage plus separate pages, each showing chosen monitors under chosen names, at a private link or on a custom domain such as status.example.com.
+- History: hourly aggregates, 30-day uptime and failure causes, stored in the user's own D1 database.
+- Cost: designed so 20 monitors on one-minute checks fit the Cloudflare Workers free plan.
+- Scope: HTTP and HTTPS checks from Cloudflare's network. No TCP, ping or DNS checks, and no multi-region voting.
+
+## Links
+
+- [Website](https://wilspi.github.io/truedown/)
+- [Source code and setup instructions](https://github.com/wilspi/truedown)
+- [Live example: Tripiton status page](https://status.tripiton.com)
+- [Live example: Score My Match status page](https://status.scoremymatch.com)

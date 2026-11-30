@@ -3,124 +3,290 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TrueDown: free, self-hosted uptime monitor on Cloudflare Workers</title>
-  <meta name="description" content="Open-source uptime monitor and status page on the Cloudflare Workers free plan. Emails you only after three failed checks in a row, never for one blip.">
+  <title>TrueDown: free uptime monitor and status pages on Cloudflare</title>
+  <meta name="description" content="Free, open-source uptime monitoring and status pages on your own Cloudflare account. No server to run, and alerts only when an outage is confirmed.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://wilspi.github.io/truedown/">
-  <meta name="theme-color" content="#f6f4ef">
+  <meta name="theme-color" content="#060f0c">
+  <meta name="color-scheme" content="dark">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TrueDown">
-  <meta property="og:title" content="TrueDown: an uptime monitor that waits for proof">
-  <meta property="og:description" content="Open-source uptime monitor and status page on the Cloudflare Workers free plan. Alerts only on confirmed outages. No server to run.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="TrueDown: uptime alerts you can trust">
+  <meta property="og:description" content="Free, open-source uptime monitoring and status pages on your own Cloudflare account. No server to run, and alerts only when an outage is confirmed.">
   <meta property="og:url" content="https://wilspi.github.io/truedown/">
   <meta property="og:image" content="https://wilspi.github.io/truedown/og.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="TrueDown: alerts only on confirmed outages. Runs on Cloudflare Workers.">
+  <meta property="og:image:alt" content="TrueDown: uptime alerts you can trust. Monitoring and status pages on your own Cloudflare account.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image:alt" content="TrueDown: uptime alerts you can trust. Monitoring and status pages on your own Cloudflare account.">
 
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "TrueDown",
-    "description": "Self-hosted uptime monitor and status page for Cloudflare Workers. Confirms outages with three consecutive failed checks before alerting by email.",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cloudflare Workers",
-    "url": "https://wilspi.github.io/truedown/",
-    "downloadUrl": "https://github.com/wilspi/truedown",
-    "license": "https://opensource.org/licenses/MIT",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "author": { "@type": "Person", "name": "wilspi", "url": "https://github.com/wilspi" }
-  }
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://wilspi.github.io/truedown/#website",
+      "url": "https://wilspi.github.io/truedown/",
+      "name": "TrueDown",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://wilspi.github.io/truedown/#author"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://wilspi.github.io/truedown/#author",
+      "name": "wilspi",
+      "url": "https://github.com/wilspi"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://wilspi.github.io/truedown/#software",
+      "name": "TrueDown",
+      "description": "Free, open-source uptime monitor and status pages that run on your own Cloudflare account. Confirms an outage with three consecutive failed checks before alerting by email.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Uptime monitoring",
+      "operatingSystem": "Cloudflare Workers",
+      "url": "https://wilspi.github.io/truedown/",
+      "downloadUrl": "https://github.com/wilspi/truedown",
+      "image": "https://wilspi.github.io/truedown/og.png",
+      "screenshot": [
+        "https://wilspi.github.io/truedown/examples/tripiton.jpg",
+        "https://wilspi.github.io/truedown/examples/scoremymatch.jpg"
+      ],
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "featureList": [
+        "HTTP and HTTPS checks every 1, 5 or 15 minutes",
+        "Expected status range, timeout and keyword checks",
+        "Email alerts after three consecutive failed checks",
+        "Public status pages, including on a custom domain",
+        "Hourly check history with failure causes",
+        "Runs on the Cloudflare Workers free plan with D1"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://wilspi.github.io/truedown/#author"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "TrueDown source code",
+      "codeRepository": "https://github.com/wilspi/truedown",
+      "programmingLanguage": "TypeScript",
+      "runtimePlatform": "Cloudflare Workers",
+      "license": "https://opensource.org/licenses/MIT",
+      "targetProduct": {
+        "@id": "https://wilspi.github.io/truedown/#software"
+      },
+      "author": {
+        "@id": "https://wilspi.github.io/truedown/#author"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://wilspi.github.io/truedown/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is TrueDown?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TrueDown is a free, open-source uptime monitor and status page that runs on your own Cloudflare account. It checks your websites and APIs every 1, 5 or 15 minutes, emails you when an outage is confirmed, and serves public status pages, including on your own domain. There's no server to run."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is TrueDown different from UptimeRobot or Uptime Kuma?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hosted services like UptimeRobot run on the vendor's servers and charge beyond their free tier. Uptime Kuma is open source but needs a server or container that you maintain. TrueDown runs serverless on Cloudflare Workers in your own account, so there's no server and no subscription, and your history stays in your own D1 database. It focuses on HTTP and HTTPS checks."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it actually free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. TrueDown is MIT licensed with no paid tier, and twenty monitors checked every minute are designed to fit Cloudflare's Workers free plan. Your SMTP provider may charge for mail, but most free allowances are far above what outage alerts need."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Doesn't waiting for three failures mean I hear about outages later?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "About two minutes later on a one-minute interval. In exchange, every email you get is a real outage, so you can act on it right away. The incident still starts at the first failed check, so downtime numbers stay accurate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I show a status page to customers on my own domain?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Create a page with the monitors you choose and give it a custom domain such as status.example.com. Pages also get a private link at /s/your-link, which stays out of search results."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which email providers work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Any authenticated SMTP relay on port 465 or 587. TrueDown has its own small SMTP client built on Workers sockets, so it doesn't need Cloudflare Email. Port 25 isn't supported because Cloudflare blocks it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I change how it works?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "That's the point of open source. Fork the repo, change what you need and deploy your fork. Improvements that help others are welcome as pull requests."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="top wrap">
-    <a class="wordmark" href="./" aria-label="TrueDown home"><span class="logo-dot" aria-hidden="true"></span>TrueDown</a>
-    <nav aria-label="Main">
-      <a href="#how">How alerts work</a>
-      <a href="#compare">Compare</a>
-      <a href="#setup">Setup</a>
-      <a class="gh" href="https://github.com/wilspi/truedown">GitHub</a>
-    </nav>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="wordmark" href="./" aria-label="TrueDown home"><span class="mark" aria-hidden="true"><span></span></span>TrueDown</a>
+      <nav aria-label="Main">
+        <a href="#live">Live examples</a>
+        <a href="#how">How alerts work</a>
+        <a href="#compare">Compare</a>
+        <a href="#setup">Setup</a>
+        <a class="nav-cta" href="https://github.com/wilspi/truedown">GitHub <span aria-hidden="true">&nearr;</span></a>
+      </nav>
+    </div>
   </header>
 
   <main id="main">
-    <section class="hero wrap">
-      <div class="hero-text">
-        <p class="kicker">Alerts on real outages, not blips.</p>
-        <h1>An uptime monitor that waits for proof before it wakes you up.</h1>
-        <p class="lede">TrueDown checks your sites every minute and emails you only after <strong>three failed checks in a row</strong>. A single slow response or DNS hiccup gets recorded, not alerted. It runs on the Cloudflare Workers free plan, so there's no server to patch and no subscription.</p>
-        <p class="actions">
-          <a class="btn" href="https://github.com/wilspi/truedown">Get it on GitHub</a>
-          <a class="link" href="#setup">See the setup &rarr;</a>
-        </p>
-        <p class="facts">Free to run &middot; Cloudflare Workers + D1 &middot; Emails only after 3 failed checks &middot; MIT licensed</p>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <p class="pill"><span class="pulse" aria-hidden="true"></span>Open source &middot; MIT licensed &middot; Free on Cloudflare</p>
+        <h1>Uptime alerts<br><span class="accent">you can trust.</span></h1>
+        <p class="lede">Monitoring and status pages that run on your own Cloudflare account. Free, open source, no server to babysit, and <strong>quiet until something is really down</strong>.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/wilspi/truedown">Deploy your own</a>
+          <a class="btn btn-ghost" href="#live">See it running live</a>
+        </div>
+        <ul class="proof" aria-label="At a glance">
+          <li><b>$0</b><span>to run on the Workers free plan</span></li>
+          <li><b>1&nbsp;min</b><span>check intervals</span></li>
+          <li><b>0</b><span>servers to patch</span></li>
+        </ul>
       </div>
-    </section>
 
-    <section class="shot-wrap wrap" aria-label="What the status page looks like">
-      <div class="shot">
-        <div class="app-list">
-          <figure class="app-card">
-          <div class="app-head">
-            <span class="app-icon" aria-hidden="true">BA</span>
-            <div>
-              <p class="app-name">Billing API</p>
-              <p class="app-sub">api.example.com</p>
-            </div>
-            <span class="badge up"><i></i>Up</span>
-          </div>
-          <ol class="strip" aria-label="Last 24 hours, one block per hour. Two hours had a failed check."><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="y"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="y sel"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="n"></li></ol>
-          <div class="strip-caption"><span>23 hours ago</span><span>Each block is 1 hour &middot; Click for details</span><span>Current hour</span></div>
-          <div class="strip-key"><span><i class="g"></i>All passed</span><span><i class="y"></i>80&ndash;&lt;100% passed</span><span><i class="r"></i>Below 80% passed</span><span><i class="n"></i>No checks</span></div>
-          <p class="app-stats"><span><b>99.931%</b> 30-day uptime</span><span><b>212 ms</b> response</span><span><b>1m ago</b> last check</span></p>
-        </figure>
-          <figure class="app-card">
-            <div class="app-head">
-              <span class="app-icon" aria-hidden="true">MS</span>
-              <div>
-                <p class="app-name">Marketing site</p>
-                <p class="app-sub">www.example.com</p>
+      <div class="wrap shot-wrap" aria-label="What the status page looks like">
+        <div class="shot">
+          <div class="app-list">
+            <figure class="app-card">
+              <div class="app-head">
+                <span class="app-icon" aria-hidden="true">BA</span>
+                <div>
+                  <p class="app-name">Billing API</p>
+                  <p class="app-sub">api.example.com</p>
+                </div>
+                <span class="badge up"><i></i>Up</span>
               </div>
-              <span class="badge up"><i></i>Up</span>
+              <ol class="strip" aria-label="Last 24 hours, one block per hour. Two hours had a failed check."><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="y"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="y sel"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="n"></li></ol>
+              <div class="strip-caption"><span>23 hours ago</span><span>Each block is 1 hour &middot; Click for details</span><span>Current hour</span></div>
+              <div class="strip-key"><span><i class="g"></i>All passed</span><span><i class="y"></i>80&ndash;&lt;100% passed</span><span><i class="r"></i>Below 80% passed</span><span><i class="n"></i>No checks</span></div>
+              <p class="app-stats"><span><b>99.931%</b> 30-day uptime</span><span><b>212 ms</b> response</span><span><b>1m ago</b> last check</span></p>
+            </figure>
+            <figure class="app-card">
+              <div class="app-head">
+                <span class="app-icon" aria-hidden="true">MS</span>
+                <div>
+                  <p class="app-name">Marketing site</p>
+                  <p class="app-sub">www.example.com</p>
+                </div>
+                <span class="badge up"><i></i>Up</span>
+              </div>
+              <ol class="strip" aria-label="Last 24 hours, every hour passed."><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="n"></li></ol>
+              <p class="app-stats"><span><b>100.000%</b> 30-day uptime</span><span><b>48 ms</b> response</span><span><b>1m ago</b> last check</span></p>
+            </figure>
+          </div>
+
+          <figure class="app-detail">
+            <p class="eyebrow">Hourly check details</p>
+            <p class="app-name">Billing API</p>
+            <p class="app-time">25 Nov 2026, 01:00:00 &ndash; 01:59:59</p>
+            <p class="callout"><b>Yellow block:</b> 1 of 60 checks failed (98.3% passed). No outage was confirmed, so this was a brief failure. An outage needs 3 consecutive failures.</p>
+            <div class="tiles">
+              <div><b>60</b><span>Checks</span></div>
+              <div><b>1</b><span>Failed</span></div>
+              <div><b>None</b><span>Confirmed downtime</span></div>
+              <div><b>353 ms</b><span>Avg. response</span></div>
             </div>
-            <ol class="strip" aria-label="Last 24 hours, every hour passed."><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="g"></li><li class="n"></li></ol>
-            <p class="app-stats"><span><b>100.000%</b> 30-day uptime</span><span><b>48 ms</b> response</span><span><b>1m ago</b> last check</span></p>
+            <p class="app-h">What happened</p>
+            <p class="run"><span class="run-fail">1 failed</span><span>01:35</span><span class="run-cause">Unexpected HTTP 503</span><span class="run-ok">Passing again at 01:36</span></p>
+            <p class="app-h">Confirmed incidents</p>
+            <p class="app-muted">No confirmed incident overlaps this hour.</p>
           </figure>
         </div>
-
-        <figure class="app-detail">
-          <p class="eyebrow">Hourly check details</p>
-          <p class="app-name">Billing API</p>
-          <p class="app-time">25 Nov 2026, 01:00:00 &ndash; 01:59:59</p>
-          <p class="callout"><b>Yellow block:</b> 1 of 60 checks failed (98.3% passed). No outage was confirmed, so this was a brief failure. An outage needs 3 consecutive failures.</p>
-          <div class="tiles">
-            <div><b>60</b><span>Checks</span></div>
-            <div><b>1</b><span>Failed</span></div>
-            <div><b>None</b><span>Confirmed downtime</span></div>
-            <div><b>353 ms</b><span>Avg. response</span></div>
-          </div>
-          <p class="app-h">What happened</p>
-          <p class="run"><span class="run-fail">1 failed</span><span>01:35</span><span class="run-cause">Unexpected HTTP 503</span><span class="run-ok">Passing again at 01:36</span></p>
-          <p class="app-h">Confirmed incidents</p>
-          <p class="app-muted">No confirmed incident overlaps this hour.</p>
-        </figure>
+        <p class="shot-caption">One 503 at 01:35 shows up as a yellow hour you can open and inspect. It wasn't an outage, so nobody got an email.</p>
       </div>
-      <p class="shot-caption">Monitors on the public status page, and the details that open when you click the highlighted yellow hour. One 503 isn't an outage, so no email went out.</p>
     </section>
 
-    <section id="how" class="band">
+    <section id="live" class="section">
       <div class="wrap">
-        <h2>How an alert gets sent</h2>
-        <p class="section-lede">Most false alarms come from one bad check. TrueDown treats a single failure as a data point, not an incident.</p>
+        <header class="section-head reveal">
+          <p class="label">In production</p>
+          <h2>Already keeping watch.</h2>
+          <p>These status pages run on TrueDown, each on its owner's own domain. The numbers are live, so open one and look around.</p>
+        </header>
+        <div class="examples">
+          <a class="example reveal" href="https://status.tripiton.com">
+            <div class="browser">
+              <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>status.tripiton.com</span></div>
+              <picture><source srcset="examples/tripiton.webp" type="image/webp"><img src="examples/tripiton.jpg" width="1400" height="916" loading="lazy" decoding="async" alt="Tripiton status page served by TrueDown: all systems operational, with a 24-hour strip of green hourly blocks."></picture>
+            </div>
+            <div class="example-meta">
+              <div><strong>Tripiton</strong><span>status.tripiton.com</span></div>
+              <span class="live"><i aria-hidden="true"></i>Live</span>
+            </div>
+          </a>
+          <a class="example reveal" href="https://status.scoremymatch.com">
+            <div class="browser">
+              <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>status.scoremymatch.com</span></div>
+              <picture><source srcset="examples/scoremymatch.webp" type="image/webp"><img src="examples/scoremymatch.jpg" width="1400" height="916" loading="lazy" decoding="async" alt="Score My Match status page served by TrueDown: all systems operational, with a 24-hour strip of green hourly blocks."></picture>
+            </div>
+            <div class="example-meta">
+              <div><strong>Score My Match</strong><span>status.scoremymatch.com</span></div>
+              <span class="live"><i aria-hidden="true"></i>Live</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
 
-        <div class="timeline" role="img" aria-label="Checks: pass, pass, fail, fail, fail (outage confirmed, email sent), fail, pass, pass (recovery confirmed, email sent)">
+    <section id="how" class="section section-alt">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="label">How alerts work</p>
+          <h2>One blip is a data point.<br>Three in a row is an outage.</h2>
+          <p>A dropped connection or a slow DNS lookup gets recorded so you can see it, but it doesn't wake you up. You get an email when the failures keep happening.</p>
+        </header>
+
+        <div class="timeline reveal" role="img" aria-label="Checks: pass, pass, fail, fail, fail (outage confirmed, email sent), fail, pass, pass (recovery confirmed, email sent)">
           <div class="tick ok"><span>✓</span><small>12:00</small></div>
           <div class="tick ok"><span>✓</span><small>12:01</small></div>
           <div class="tick bad start"><span>✗</span><small>12:02</small></div>
@@ -132,56 +298,73 @@
         </div>
 
         <ol class="rules">
-          <li><strong>Three failures in a row confirm an outage.</strong> The incident is dated from the first failure (12:02 above), not from when the alert went out.</li>
-          <li><strong>Two passes in a row confirm recovery.</strong> If a recovery check fails, the incident goes straight back to down.</li>
-          <li><strong>Late checks show as unknown.</strong> If the scheduler misses a run, the status page says so instead of showing old green as current.</li>
-          <li><strong>Mail trouble doesn't lose data.</strong> Incidents are recorded first; emails retry separately with backoff.</li>
+          <li class="reveal"><strong>Accurate downtime.</strong> The incident starts at the first failure (12:02 above), not when the email went out, so your numbers stay honest.</li>
+          <li class="reveal"><strong>No false all-clears.</strong> Recovery needs two passes in a row, and a failed recovery check sends the incident straight back to down.</li>
+          <li class="reveal"><strong>Never stale green.</strong> If a scheduled check runs late, the page shows unknown instead of passing off old results as current.</li>
+          <li class="reveal"><strong>Nothing lost.</strong> Incidents are saved before any email is sent, and mail retries with backoff, so SMTP trouble can't erase an outage.</li>
         </ol>
       </div>
     </section>
 
-    <section class="wrap features">
-      <h2>What's in it</h2>
-      <dl>
-        <div>
-          <dt>Checks</dt>
-          <dd>HTTP and HTTPS every 1, 5 or 15 minutes. Set the expected status range, a timeout, and optionally text that must appear in the response.</dd>
+    <section class="section">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="label">What you get</p>
+          <h2>Everything a small team needs. Nothing to babysit.</h2>
+        </header>
+        <div class="benefits">
+          <article class="benefit benefit-wide reveal">
+            <h3>Status pages on your own domain</h3>
+            <p>Give each client or product its own page, at its own address, with only the services it should see and the names you choose. Add the domain to your Worker in Cloudflare and the page is served there.</p>
+            <ul class="domains" aria-label="Example addresses">
+              <li>status.tripiton.com</li>
+              <li>status.scoremymatch.com</li>
+              <li>status.your-company.com</li>
+            </ul>
+          </article>
+          <article class="benefit reveal">
+            <h3>Know why, not just when</h3>
+            <p>Open any hour to see checks passed, response times, confirmed downtime and each run of failures with its cause.</p>
+          </article>
+          <article class="benefit reveal">
+            <h3>Costs nothing to run</h3>
+            <p>Twenty monitors on one-minute checks fit Cloudflare's free plan. Healthy monitors add almost nothing to your database.</p>
+          </article>
+          <article class="benefit reveal">
+            <h3>Your data, your account</h3>
+            <p>History lives in your own D1 database. No vendor account, no lock-in, no surprise price change.</p>
+          </article>
+          <article class="benefit reveal">
+            <h3>Private by default</h3>
+            <p>Public pages show an endpoint's origin, never its path, query string, raw errors or response body.</p>
+          </article>
+          <article class="benefit reveal">
+            <h3>A clear audit trail</h3>
+            <p>Every change to a monitor or status page is logged with its time and IP address, right in the admin dashboard.</p>
+          </article>
+          <article class="benefit reveal">
+            <h3>Checks that go deeper</h3>
+            <p>HTTP and HTTPS every 1, 5 or 15 minutes, with an expected status range, a timeout and optional text the response must contain.</p>
+          </article>
         </div>
-        <div>
-          <dt>Alerts</dt>
-          <dd>Down and recovery emails through your own SMTP provider on port 465 or 587. Any relay with SMTP credentials will do, such as Amazon SES, Postmark or Brevo.</dd>
-        </div>
-        <div>
-          <dt>Hourly history</dt>
-          <dd>Every hour is a block you can open: checks passed, response times, confirmed downtime, and each run of failures with its cause. Admins also see a response excerpt and when alerts were emailed.</dd>
-        </div>
-        <div>
-          <dt>Status pages</dt>
-          <dd>A public homepage plus separate pages at <code>/s/your-link</code>, each showing only the monitors you pick. Useful for giving a client their own view.</dd>
-        </div>
-        <div>
-          <dt>Privacy</dt>
-          <dd>Public pages show an endpoint's origin, never its path, query string, raw errors or response body. Shared pages are sent with <code>noindex</code>.</dd>
-        </div>
-        <div>
-          <dt>Cost</dt>
-          <dd>Built so 20 monitors at one-minute intervals fit within Cloudflare's free plan. Hourly aggregates mean a healthy monitor adds almost nothing to your database.</dd>
-        </div>
-      </dl>
+      </div>
     </section>
 
-    <section id="compare" class="band">
+    <section id="compare" class="section section-alt">
       <div class="wrap">
-        <h2>How it compares</h2>
-        <p class="section-lede">TrueDown sits between running your own monitoring server and paying for a hosted service.</p>
-        <div class="table-scroll">
+        <header class="section-head reveal">
+          <p class="label">Compare</p>
+          <h2>Hosted-service ease, self-hosted control.</h2>
+          <p>You don't need to run a server or pay a monthly bill to own your monitoring.</p>
+        </header>
+        <div class="table-scroll reveal">
           <table>
             <thead>
               <tr>
-                <th scope="col"></th>
+                <th scope="col"><span class="sr-only">Feature</span></th>
                 <th scope="col" class="us">TrueDown</th>
-                <th scope="col">Self-hosted<br><span>Uptime Kuma, Statping-ng</span></th>
-                <th scope="col">Hosted<br><span>UptimeRobot, Pingdom, StatusCake</span></th>
+                <th scope="col">Self-hosted<span>Uptime Kuma, Statping-ng</span></th>
+                <th scope="col">Hosted<span>UptimeRobot, Pingdom, StatusCake</span></th>
               </tr>
             </thead>
             <tbody>
@@ -189,7 +372,8 @@
               <tr><th scope="row">Server to maintain</th><td class="us">None</td><td>Yes</td><td>None</td></tr>
               <tr><th scope="row">Price</th><td class="us">Free plan at this scale</td><td>Your hosting bill</td><td>Free tier, then monthly</td></tr>
               <tr><th scope="row">Where data lives</th><td class="us">Your D1 database</td><td>Your server</td><td>Vendor account</td></tr>
-              <tr><th scope="row">Check locations</th><td class="us">One (Cloudflare's network)</td><td>Wherever you host it</td><td>Several regions</td></tr>
+              <tr><th scope="row">Source code</th><td class="us">Open, MIT</td><td>Open</td><td>Closed</td></tr>
+              <tr><th scope="row">Check locations</th><td class="us">Cloudflare's network</td><td>Wherever you host it</td><td>Several regions</td></tr>
               <tr><th scope="row">Check types</th><td class="us">HTTP/HTTPS</td><td>HTTP, TCP, ping, DNS and more</td><td>HTTP, TCP, ping, DNS and more</td></tr>
             </tbody>
           </table>
@@ -197,26 +381,52 @@
       </div>
     </section>
 
-    <section class="wrap limits">
-      <h2>What it doesn't do</h2>
-      <p class="section-lede">It's deliberately small. If you need any of these, a hosted service or Uptime Kuma is the better pick.</p>
-      <ul>
-        <li>No multi-region checks. Every check comes from Cloudflare's network, so a regional outage elsewhere may not show up.</li>
-        <li>No SMS, Slack or webhook alerts yet. Email only, to one recipient.</li>
-        <li>No TCP, ping or DNS checks. HTTP and HTTPS only.</li>
-        <li>20 monitors by default. The cap keeps a run under the free plan's subrequest limit; you can raise it after checking your Cloudflare usage.</li>
-        <li>No port 25. Cloudflare blocks it, so you need an SMTP relay that accepts 465 or 587.</li>
-      </ul>
+    <section class="section">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="label">Open source</p>
+          <h2>Small on purpose. Yours to extend.</h2>
+          <p>TrueDown does one job well in about 4,000 lines of TypeScript you can read in an afternoon. It's MIT licensed, so fork it and shape it around your stack.</p>
+        </header>
+        <div class="extend">
+          <article class="reveal">
+            <h3>Email alerts that arrive</h3>
+            <p>Down and recovery emails go through any SMTP relay on port 465 or 587, such as Amazon SES, Postmark or Brevo.</p>
+            <p class="extend-next"><span>Make it yours</span>Want Slack, a webhook or SMS? Alerts live in one notifications module, so adding a channel is a contained change.</p>
+          </article>
+          <article class="reveal">
+            <h3>HTTP checks, done thoroughly</h3>
+            <p>Status ranges, timeouts, redirects and keyword matching cover what most websites and APIs need.</p>
+            <p class="extend-next"><span>Make it yours</span>The Workers socket API already powers the SMTP client, so it's a natural starting point for TCP checks.</p>
+          </article>
+          <article class="reveal">
+            <h3>One consistent vantage point</h3>
+            <p>Every check runs from Cloudflare's network, and three-check confirmation filters out the noise.</p>
+            <p class="extend-next"><span>Make it yours</span>Need several regions voting on an outage? Pair TrueDown with a hosted multi-region checker for that service.</p>
+          </article>
+          <article class="reveal">
+            <h3>Twenty monitors, free</h3>
+            <p>The default cap keeps every one-minute run inside the free plan's subrequest limit.</p>
+            <p class="extend-next"><span>Make it yours</span>Need more? Check your Cloudflare usage, then raise the limit in one line.</p>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section id="setup" class="band">
+    <section id="setup" class="section section-alt">
       <div class="wrap setup">
-        <div>
-          <h2>Setup</h2>
-          <p>You need Node.js 22+, a Cloudflare account and SMTP credentials. Put your settings in <code>.dev.vars</code>, then:</p>
-          <p>Open <code>/#admin</code> on your Worker, paste your admin token and add your first monitor. To use your own hostname, add a custom domain to the Worker in the Cloudflare dashboard.</p>
-          <p><a class="link" href="https://github.com/wilspi/truedown#readme">Full instructions in the README &rarr;</a></p>
+        <div class="reveal">
+          <p class="label">Setup</p>
+          <h2>Three steps to your own monitor.</h2>
+          <ol class="steps">
+            <li><strong>Gather three things.</strong> Node.js 22+, a Cloudflare account and SMTP credentials. Put your settings in <code>.dev.vars</code>.</li>
+            <li><strong>Deploy.</strong> Run the commands alongside. The one-minute schedule installs itself.</li>
+            <li><strong>Add monitors.</strong> Open <code>/#admin</code> on your Worker, paste your admin token and add your first endpoint.</li>
+          </ol>
+          <p><a class="text-link" href="https://github.com/wilspi/truedown#readme">Full instructions in the README <span aria-hidden="true">&rarr;</span></a></p>
         </div>
+        <div class="terminal reveal">
+          <div class="terminal-bar" aria-hidden="true"><i></i><i></i><i></i><span>terminal</span></div>
 <pre><code><span class="c"># get the code</span>
 git clone https://github.com/wilspi/truedown.git
 cd truedown &amp;&amp; npm install
@@ -226,33 +436,67 @@ npx wrangler login
 npx wrangler secret bulk .dev.vars
 npm run db:migrate:remote
 npm run deploy</code></pre>
+        </div>
       </div>
     </section>
 
-    <section class="wrap faq">
-      <h2>Questions</h2>
-      <details>
-        <summary>Is it actually free?</summary>
-        <p>TrueDown is MIT licensed and has no paid tier. Twenty monitors checked every minute are designed to stay within Cloudflare's Workers free plan. Your SMTP provider may charge for mail, though most have a free allowance far above what outage alerts need.</p>
-      </details>
-      <details>
-        <summary>Why wait for three failures? Won't I hear about outages later?</summary>
-        <p>On a one-minute interval you'll hear about it about two minutes later than a monitor that alerts on the first failure. In exchange, a single dropped connection doesn't send you an email. The incident's start time is still the first failed check, so your downtime numbers stay accurate.</p>
-      </details>
-      <details>
-        <summary>Can I show a status page to customers?</summary>
-        <p>Yes. The homepage can list the monitors you choose, and you can create separate pages, each with its own link, title and set of monitors. A page link hides the page; it isn't a login, so anyone with the link can see that one page.</p>
-      </details>
-      <details>
-        <summary>Does it need Cloudflare Email?</summary>
-        <p>No. TrueDown has its own small SMTP client built on Workers sockets, so it talks to any authenticated SMTP relay directly.</p>
-      </details>
+    <section class="section">
+      <div class="wrap faq">
+        <header class="section-head reveal">
+          <p class="label">Questions</p>
+          <h2>Frequently asked questions</h2>
+        </header>
+        <div class="faq-list reveal">
+          <details open>
+            <summary>What is TrueDown?</summary>
+            <p>TrueDown is a free, open-source uptime monitor and status page that runs on your own Cloudflare account. It checks your websites and APIs every 1, 5 or 15 minutes, emails you when an outage is confirmed, and serves public status pages, including on your own domain. There's no server to run.</p>
+          </details>
+          <details>
+            <summary>How is TrueDown different from UptimeRobot or Uptime Kuma?</summary>
+            <p>Hosted services like UptimeRobot run on the vendor's servers and charge beyond their free tier. Uptime Kuma is open source but needs a server or container that you maintain. TrueDown runs serverless on Cloudflare Workers in your own account, so there's no server and no subscription, and your history stays in your own D1 database. It focuses on HTTP and HTTPS checks.</p>
+          </details>
+          <details>
+            <summary>Is it actually free?</summary>
+            <p>Yes. TrueDown is MIT licensed with no paid tier, and twenty monitors checked every minute are designed to fit Cloudflare's Workers free plan. Your SMTP provider may charge for mail, but most free allowances are far above what outage alerts need.</p>
+          </details>
+          <details>
+            <summary>Doesn't waiting for three failures mean I hear about outages later?</summary>
+            <p>About two minutes later on a one-minute interval. In exchange, every email you get is a real outage, so you can act on it right away. The incident still starts at the first failed check, so downtime numbers stay accurate.</p>
+          </details>
+          <details>
+            <summary>Can I show a status page to customers on my own domain?</summary>
+            <p>Yes. Create a page with the monitors you choose and give it a custom domain such as <code>status.example.com</code>. Pages also get a private link at <code>/s/your-link</code>, which stays out of search results.</p>
+          </details>
+          <details>
+            <summary>Which email providers work?</summary>
+            <p>Any authenticated SMTP relay on port 465 or 587. TrueDown has its own small SMTP client built on Workers sockets, so it doesn't need Cloudflare Email. Port 25 isn't supported because Cloudflare blocks it.</p>
+          </details>
+          <details>
+            <summary>Can I change how it works?</summary>
+            <p>That's the point of open source. Fork the repo, change what you need and deploy your fork. Improvements that help others are welcome as pull requests.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="wrap closing-inner reveal">
+        <h2>Your uptime. Your account.<br><span class="accent">Your code.</span></h2>
+        <p>Set it up once, and get an email only when something is really down.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/wilspi/truedown">Deploy your own</a>
+          <a class="btn btn-ghost" href="https://github.com/wilspi/truedown/fork">Fork on GitHub</a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="foot wrap">
-    <p>TrueDown is open source under the MIT License. Made by <a href="https://github.com/wilspi">wilspi</a>.</p>
-    <p><a href="https://github.com/wilspi/truedown">Source</a> &middot; <a href="https://github.com/wilspi/truedown/issues">Report an issue</a></p>
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p><a class="wordmark" href="./"><span class="mark" aria-hidden="true"><span></span></span>TrueDown</a></p>
+      <p>Open source under the MIT License. Made by <a href="https://github.com/wilspi">wilspi</a>.</p>
+      <p><a href="https://github.com/wilspi/truedown">Source</a> &middot; <a href="https://github.com/wilspi/truedown/issues">Report an issue</a></p>
+    </div>
   </footer>
 </body>
 </html>
