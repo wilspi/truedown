@@ -11,12 +11,14 @@ import type {
   StatusPage,
 } from "../shared/types";
 import { TRUEDOWN_SITE_URL } from "../shared/project";
+import { pageSlugFromPath } from "../shared/routes";
+import { formatUptime, overallMessage, safeHost, statusLabel, statusPageTitle } from "../shared/status-copy";
 
 import { CheckDetailsDialog, formatTime, type DetailSelection } from "./CheckDetailsDialog";
 import { SharingSection, StatusPageDialog } from "./StatusPages";
 
 // Shared status pages live at /s/<link>; everything else is the homepage.
-const pageSlug = location.pathname.match(/^\/s\/([a-z0-9-]+)\/?$/i)?.[1]?.toLowerCase() ?? null;
+const pageSlug = pageSlugFromPath(location.pathname);
 
 const emptyMonitor: MonitorInput = {
   name: "",
@@ -59,7 +61,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (status) document.title = status.siteName;
+    if (status) document.title = statusPageTitle(status.siteName);
   }, [status]);
 
   useEffect(() => {
@@ -402,10 +404,6 @@ function MonitorDialog({ monitor, busy, onClose, onSave }: { monitor: AdminMonit
 
 function StatusBadge({ status }: { status: MonitorStatus }) { return <span className={`status-badge ${statusTone(status)}`}><span />{statusLabel(status)}</span>; }
 function statusTone(status: MonitorStatus): string { return status === "up" ? "up" : status === "down" ? "down" : status === "verifying" || status === "recovering" ? "warning" : "neutral"; }
-function statusLabel(status: MonitorStatus): string { return status.charAt(0).toUpperCase() + status.slice(1); }
-function overallMessage(status?: MonitorStatus): string { if (status === "up") return "All systems operational"; if (status === "down") return "Some systems are unavailable"; if (status === "verifying" || status === "recovering") return "We’re verifying service health"; if (status === "paused") return "Monitoring is paused"; return "Waiting for first checks"; }
-function formatUptime(value: number | null): string { return value === null ? "—" : `${value.toFixed(value >= 99 ? 3 : 2)}%`; }
-function safeHost(value: string): string { try { return new URL(value).host; } catch { return value; } }
 function faviconUrl(value: string): string | null { try { return `${new URL(value).origin}/favicon.ico`; } catch { return null; } }
 function humanAction(value: string): string { return value.split(".").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" · "); }
 function relativeTime(timestamp: number): string { const seconds = Math.max(0, Math.floor(Date.now() / 1000) - timestamp); if (seconds < 60) return "just now"; if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`; if (seconds < 86_400) return `${Math.floor(seconds / 3600)}h ago`; return `${Math.floor(seconds / 86_400)}d ago`; }

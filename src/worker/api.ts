@@ -25,6 +25,7 @@ import {
   saveSiteSettingsStatement,
 } from "./status-pages";
 import { getHourDetails, getIncidentDetails, parseHour } from "./check-details";
+import { publicHtml } from "./public-html";
 
 interface AdminMonitorRow extends MonitorRow {
   show_on_homepage: number;
@@ -410,6 +411,9 @@ app.onError((error, c) => {
   log.error("api_unhandled_error", { path: c.req.path, error: errorMessage(error) });
   return c.json({ error: "Internal server error" }, 500);
 });
+
+// Page HTML, robots.txt and sitemap.xml, for crawlers and link previews (see wrangler.jsonc run_worker_first).
+app.route("/", publicHtml);
 
 export { app };
 

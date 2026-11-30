@@ -105,6 +105,24 @@ The Cron trigger is declared in `wrangler.jsonc`, so deployment installs the one
 
 In the Cloudflare dashboard, open **Workers & Pages → truedown → Settings → Domains & Routes → Add → Custom Domain** and choose a hostname in a zone on the same account, such as `status.example.com`. Cloudflare provisions and renews TLS automatically.
 
+## Search engines and link previews
+
+The status page is a React app, so on its own a crawler, link preview, or AI assistant that doesn't run JavaScript would see an empty page titled "TrueDown". The Worker therefore serves the page HTML itself (`/`, `/s/*`, `/robots.txt` and `/sitemap.xml` are listed in `run_worker_first`). It fills in:
+
+- A title such as "Acme status", and a description that starts with the live overall status, such as "All systems operational. Live status and 30-day uptime for Acme, with 3 services monitored."
+- Link-preview tags, plus a canonical URL for pages that should be indexed.
+- A plain-HTML summary inside `#root`: the overall status, and each service with its domain, status and 30-day uptime. React replaces it as soon as the app loads.
+
+What gets indexed:
+
+| Address | Indexed | Sitemap |
+| --- | --- | --- |
+| A page's own domain, e.g. `status.example.com` | Yes, while the page is enabled | Yes |
+| The homepage | Only while it lists at least one monitor | Same rule |
+| `/s/<link>` | Never (`noindex` header and tag) | No |
+
+`robots.txt` allows everything except `/api/`. Generated HTML is cached at the edge for 30 seconds per address, keyed to the deployed `index.html`, so a burst of visitors during an outage doesn't multiply D1 reads and a deploy never serves stale asset links. Edge caching works on custom domains; `workers.dev` addresses skip it.
+
 ## SMTP choices
 
 Use any authenticated SMTP relay that accepts connections from Cloudflare Workers on 465 or 587. Transactional providers such as Amazon SES, Mailgun, Postmark, Brevo, or SMTP2GO commonly provide SMTP credentials; pricing and free allowances change, so check the provider's current terms. A personal mailbox relay can work, but app-password policies and automated-mail restrictions make a transactional relay more dependable.
@@ -113,7 +131,7 @@ Only one recipient is supported by design. Keeping SMTP credentials in Worker se
 
 ## Cost and limits
 
-The default ceiling of 20 monitors is an application safety guard. At one-minute intervals that is at most 28,800 outbound checks per day, plus 1,440 scheduled invocations. Hourly aggregation avoids storing every response as a database row. Failure diagnostics are stored as runs of consecutive failures with the same cause, so healthy monitors add no extra D1 writes; an outage costs about one write per failed check. Hourly aggregates and failure runs are retained for 90 days. Each scheduled check uses two subrequests (the HTTP check and one D1 batch), keeping a run of 20 monitors under the free plan's 50-subrequest limit; monitors that follow redirects are budgeted extra, and any that do not fit are checked first in the next minute. Before raising the ceiling, compare your actual Workers requests, CPU, subrequests, and D1 row usage with Cloudflare's current free-plan limits.
+The default ceiling of 20 monitors is an application safety guard. At one-minute intervals that is at most 28,800 outbound checks per day, plus 1,440 scheduled invocations. Hourly aggregation avoids storing every response as a database row. Failure diagnostics are stored as runs of consecutive failures with the same cause, so healthy monitors add no extra D1 writes; an outage costs about one write per failed check. Hourly aggregates and failure runs are retained for 90 days. Each scheduled check uses two subrequests (the HTTP check and one D1 batch), keeping a run of 20 monitors under the free plan's 50-subrequest limit; monitors that follow redirects are budgeted extra, and any that do not fit are checked first in the next minute. Status page visits to `/` and `/s/*` also count as Worker requests, because the Worker generates their HTML. Before raising the ceiling, compare your actual Workers requests, CPU, subrequests, and D1 row usage with Cloudflare's current free-plan limits.
 
 The status response is browser-cacheable for 30 seconds. Admin requests are never exposed by the public API. Cloudflare structured logs record failed (non-2xx) requests, each check, and scheduler events; D1 stores the last 100 admin audit entries shown in the dashboard.
 
@@ -130,13 +148,13 @@ Under Manage → Sharing you control who sees what:
 - **Show monitors on homepage** — when off, the homepage and `/api/status` list no monitors. When on, only monitors with **Show on homepage** ticked are listed. New monitors start hidden.
 - **Status pages** — each page has its own link (`/s/<link>`), title, optional description, and a chosen set of monitors with optional display names. Visitors see only that page's monitors and can open details only for them. Pages do not link to the homepage or the admin area.
 
-Links can be custom (`/s/acme`), but short names are easy to guess; **Generate** appends random characters (`/s/acme-x7k2p9qa`). Changing a page's link or turning the page off stops the old link working immediately, although browsers may show cached data for up to a minute. Shared pages send `X-Robots-Tag: noindex` and `Referrer-Policy: no-referrer`.
+Links can be custom (`/s/acme`), but short names are easy to guess; **Generate** appends random characters (`/s/acme-x7k2p9qa`). Changing a page's link or turning the page off stops the old link working immediately, although browsers may show cached data for up to a minute. Shared links send `X-Robots-Tag: noindex` on both the page and its data, and `Referrer-Policy: no-referrer`.
 
 A link hides a page; it does not authenticate visitors. Anyone who has the link can see that page and only that page.
 
 ### Status page on its own domain
 
-A page can also have a **Custom domain**, such as `status.example.com`. That hostname then shows the page at its root (`https://status.example.com/`), and its `/s/<link>` keeps working on your main address. A mapped hostname serves only its page: the homepage, other pages, and the admin API return 404 there, even when the page is disabled. Pages on their own domain are not marked `noindex`. You cannot map the address you are managing from, so you can't lock yourself out of the admin area. A newly added domain can take up to a minute to take effect. Removing or disabling a domain takes effect immediately.
+A page can also have a **Custom domain**, such as `status.example.com`. That hostname then shows the page at its root (`https://status.example.com/`), and its `/s/<link>` keeps working on your main address. A mapped hostname serves only its page: the homepage, other pages, and the admin API return 404 there, even when the page is disabled. Pages on their own domain are meant to be found. See [Search engines and link previews](#search-engines-and-link-previews). You cannot map the address you are managing from, so you can't lock yourself out of the admin area. A newly added domain can take up to a minute to take effect. Removing or disabling a domain takes effect immediately.
 
 Saving the domain in TrueDown is half the setup. Cloudflare also has to route the hostname to this Worker. A plain CNAME to `*.workers.dev` does **not** work, because workers.dev only answers for its own hostnames.
 

@@ -116,6 +116,12 @@ export async function getPublicStatus(
   };
 }
 
+/** Whether the homepage currently shows at least one monitor. */
+export async function hasHomepageMonitors(env: Env): Promise<boolean> {
+  const row = await env.DB.prepare(`SELECT EXISTS (${HOMEPAGE_MONITOR_IDS}) AS found`).first<{ found: number }>();
+  return row?.found === 1;
+}
+
 export async function isHomepageListed(env: Env): Promise<boolean> {
   const row = await env.DB.prepare(`SELECT ${HOMEPAGE_LISTED} AS listed`).first<{ listed: number }>();
   return row?.listed === 1;
