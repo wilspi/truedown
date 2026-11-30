@@ -5,6 +5,7 @@ const ALLOWED_PORTS = new Set(["", "80", "443", "8080", "8443"]);
 const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,62}[a-z0-9])$/;
 const RESERVED_SLUGS = new Set(["admin", "api", "assets", "s", "static", "status"]);
 const MAX_PAGE_MONITORS = 20;
+const DOMAIN_PATTERN = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
 
 export class ValidationError extends Error {
   constructor(message: string) {
@@ -72,7 +73,11 @@ export function parseMonitorInput(value: unknown): MonitorInput {
   };
 }
 
-export function parseStatusPageInput(value: unknown): StatusPageInput {
+/**
+ * `currentHost` is the hostname the admin is using; mapping it to a page would hide the
+ * homepage and admin area there, so it is refused.
+ */
+export function parseStatusPageInput(value: unknown, currentHost?: string): StatusPageInput {
   if (!isRecord(value)) {
     throw new ValidationError("The request body must be a JSON object.");
   }
@@ -104,11 +109,33 @@ export function parseStatusPageInput(value: unknown): StatusPageInput {
 
   return {
     slug,
+    domain: parsePageDomain(value.domain, currentHost),
     title: requiredString(value.title, "title", 80),
     description: optionalString(value.description, "description", 280),
     enabled: booleanValue(value.enabled, true),
     monitors,
   };
+}
+
+/** Lowercase hostname without scheme, path, or trailing dot. */
+export function normalizeHostname(value: string): string {
+  return value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/\.$/, "");
+}
+
+function parsePageDomain(value: unknown, currentHost?: string): string | null {
+  const raw = optionalString(value, "domain", 260);
+  if (raw === null) return null;
+  const domain = normalizeHostname(raw);
+  if (!DOMAIN_PATTERN.test(domain)) {
+    throw new ValidationError("The domain must be a hostname such as status.example.com, without a port or path.");
+  }
+  if (domain.endsWith(".workers.dev")) {
+    throw new ValidationError("Use a domain you own; workers.dev addresses cannot be mapped to a page.");
+  }
+  if (currentHost && domain === normalizeHostname(currentHost)) {
+    throw new ValidationError("That is the address you are managing from. Mapping it would hide the homepage and admin area there.");
+  }
+  return domain;
 }
 
 export function parseSiteSettings(value: unknown): SiteSettings {

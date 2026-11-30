@@ -36,7 +36,7 @@ async function publicStatus(path = "/api/status"): Promise<PublicStatusResponse>
 }
 
 function pageInput(overrides: Partial<StatusPageInput> = {}): StatusPageInput {
-  return { slug: "acme-x7k2p9qa", title: "Acme services", description: "For Acme", enabled: true, monitors: [], ...overrides };
+  return { slug: "acme-x7k2p9qa", domain: null, title: "Acme services", description: "For Acme", enabled: true, monitors: [], ...overrides };
 }
 
 let billing: AdminMonitor;
@@ -135,5 +135,86 @@ describe("status pages", () => {
     await admin(`/api/admin/monitors/${internal.id}`, "DELETE");
     const page = await publicStatus("/api/pages/acme-x7k2p9qa");
     expect(page.monitors.map((monitor) => monitor.name)).toEqual(["Billing"]);
+  });
+});
+
+describe("status page domains", () => {
+  const domain = "status.acme.test";
+  const onDomain = (path: string, init: RequestInit = {}) => call(`https://${domain}${path}`, init);
+
+  async function createDomainPage(overrides: Partial<StatusPageInput> = {}): Promise<StatusPage> {
+    const { status, body } = await admin<{ page: StatusPage }>("/api/admin/pages", "POST", pageInput({
+      domain, monitors: [{ monitorId: internal.id, displayName: "Payments" }], ...overrides,
+    }));
+    expect(status).toBe(201);
+    return body.page;
+  }
+
+  it("serves the mapped page as the root status of its domain", async () => {
+    const page = await createDomainPage({ domain: "https://Status.Acme.test./" });
+    expect(page.domain).toBe(domain);
+
+    const response = await onDomain("/api/status");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("X-Robots-Tag")).toBeNull();
+    const status = await response.json() as PublicStatusResponse;
+    expect(status).toMatchObject({ siteName: "Acme services", customDomain: true });
+    expect(status.monitors.map((monitor) => monitor.name)).toEqual(["Payments"]);
+
+    expect(await (await onDomain(`/api/status/monitors/${internal.id}/checks?hour=${hour}`)).json()).toMatchObject({ monitorName: "Payments" });
+    expect((await onDomain(`/api/status/monitors/${billing.id}/checks?hour=${hour}`)).status).toBe(404);
+
+    // The page's link and the homepage keep working on the main address.
+    expect((await publicStatus("/api/pages/acme-x7k2p9qa")).customDomain).toBe(false);
+    expect((await publicStatus()).monitors.map((monitor) => monitor.name)).toEqual(["Billing"]);
+  });
+
+  it("exposes nothing else on a mapped domain", async () => {
+    await createDomainPage();
+    await admin("/api/admin/pages", "POST", pageInput({ slug: "other-page1", monitors: [{ monitorId: billing.id, displayName: null }] }));
+    expect((await onDomain("/api/pages/other-page1")).status).toBe(404);
+    expect((await onDomain("/api/admin/pages", { headers: adminHeaders })).status).toBe(404);
+    expect((await onDomain("/api/admin/monitors", { headers: adminHeaders })).status).toBe(404);
+  });
+
+  it("does not fall back to the homepage when the page is disabled or unmapped", async () => {
+    const page = await createDomainPage();
+    await admin(`/api/admin/pages/${page.id}`, "PUT", pageInput({ domain, enabled: false, monitors: page.monitors }));
+    expect((await onDomain("/api/status")).status).toBe(404);
+    expect((await onDomain(`/api/status/monitors/${internal.id}/checks?hour=${hour}`)).status).toBe(404);
+
+    await admin(`/api/admin/pages/${page.id}`, "PUT", pageInput({ domain: null, monitors: page.monitors }));
+    // Unmapped hostnames behave like any other address of this Worker.
+    expect((await onDomain("/api/status")).status).toBe(200);
+    expect((await call("/api/pages/acme-x7k2p9qa")).status).toBe(200);
+  });
+
+  it("skips the page lookup on the main address once mapped domains are cached", async () => {
+    await createDomainPage();
+    await call("/api/status");
+    const prepare = vi.spyOn(testEnv.DB, "prepare");
+    await call("/api/status");
+    expect(prepare.mock.calls.some(([sql]) => sql.includes("status_pages"))).toBe(false);
+  });
+
+  it("confirms cached domains against D1, so removed mappings stop at once", async () => {
+    await createDomainPage();
+    expect((await onDomain("/api/status")).status).toBe(200);
+    // Bypass the API so the per-isolate cache still lists the domain.
+    await testEnv.DB.prepare("UPDATE status_pages SET domain = NULL").run();
+    expect((await publicStatus(`https://${domain}/api/status`)).customDomain).toBe(false);
+  });
+
+  it("validates domains", async () => {
+    await createDomainPage();
+    expect((await admin("/api/admin/pages", "POST", pageInput({ slug: "other-page1", domain }))).status).toBe(409);
+    for (const bad of ["localhost", "status.acme.test:8443", "-bad.example.com", "a..b.com", "status.x.workers.dev"]) {
+      expect((await admin("/api/admin/pages", "POST", pageInput({ slug: "other-page1", domain: bad }))).status).toBe(400);
+    }
+    // Mapping the address you manage from would lock the admin area out of it.
+    const self = await call("https://admin.example.com/api/admin/pages", {
+      method: "POST", headers: adminHeaders, body: JSON.stringify(pageInput({ slug: "other-page1", domain: "admin.example.com" })),
+    });
+    expect(self.status).toBe(400);
   });
 });

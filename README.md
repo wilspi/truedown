@@ -134,6 +134,15 @@ Links can be custom (`/s/acme`), but short names are easy to guess; **Generate**
 
 A link hides a page; it does not authenticate visitors. Anyone who has the link can see that page and only that page.
 
+### Status page on its own domain
+
+A page can also have a **Custom domain**, such as `status.example.com`. That hostname then shows the page at its root (`https://status.example.com/`), and its `/s/<link>` keeps working on your main address. A mapped hostname serves only its page: the homepage, other pages, and the admin API return 404 there, even when the page is disabled. Pages on their own domain are not marked `noindex`. You cannot map the address you are managing from, so you can't lock yourself out of the admin area. A newly added domain can take up to a minute to take effect. Removing or disabling a domain takes effect immediately.
+
+Saving the domain in TrueDown is half the setup. Cloudflare also has to route the hostname to this Worker. A plain CNAME to `*.workers.dev` does **not** work, because workers.dev only answers for its own hostnames.
+
+- **Domain on Cloudflare, same account:** open **Workers & Pages → truedown → Settings → Domains & Routes → Add → Custom Domain** and enter `status.example.com`. Cloudflare creates the DNS record and TLS certificate.
+- **Domain elsewhere, or on another account:** use [Cloudflare for SaaS custom hostnames](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/) on a zone you own. Point that zone's fallback origin at this Worker, add `status.example.com` as a custom hostname, and have the domain owner create a CNAME to your fallback hostname. This works like GitHub Pages custom domains.
+
 ## Useful commands
 
 ```sh

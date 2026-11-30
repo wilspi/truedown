@@ -2,10 +2,15 @@ import { FormEvent, useState } from "react";
 import type { AdminMonitor, SiteSettings, StatusPage, StatusPageInput } from "../shared/types";
 
 const SHORT_SLUG_LENGTH = 10;
-const emptyPage: StatusPageInput = { slug: "", title: "", description: null, enabled: true, monitors: [] };
+const emptyPage: StatusPageInput = { slug: "", domain: null, title: "", description: null, enabled: true, monitors: [] };
 
 export function pageUrl(slug: string): string {
   return `${location.origin}/s/${slug}`;
+}
+
+/** The address to share: the page's own domain when it has one, otherwise its link. */
+function shareUrl(page: StatusPage): string {
+  return page.domain ? `https://${page.domain}` : pageUrl(page.slug);
 }
 
 export function SharingSection({ settings, pages, monitors, busy, onToggleHomepage, onAdd, onEdit, onDelete }: {
@@ -22,7 +27,7 @@ export function SharingSection({ settings, pages, monitors, busy, onToggleHomepa
   const homepageCount = monitors.filter((monitor) => monitor.showOnHomepage).length;
 
   async function copy(page: StatusPage) {
-    await navigator.clipboard.writeText(pageUrl(page.slug));
+    await navigator.clipboard.writeText(shareUrl(page));
     setCopied(page.id);
     window.setTimeout(() => setCopied((current) => (current === page.id ? null : current)), 1500);
   }
@@ -44,12 +49,12 @@ export function SharingSection({ settings, pages, monitors, busy, onToggleHomepa
       <div className="admin-list">
         {pages.map((page) => (
           <article className="admin-row page-row" key={page.id}>
-            <div className="row-status"><span className={`status-dot ${page.enabled ? "up" : "neutral"}`} /><div><strong>{page.title}</strong><span>{pageUrl(page.slug)}</span></div></div>
+            <div className="row-status"><span className={`status-dot ${page.enabled ? "up" : "neutral"}`} /><div><strong>{page.title}</strong><span>{shareUrl(page)}</span></div></div>
             <span className={`status-badge ${page.enabled ? "up" : "neutral"}`}><span />{page.enabled ? "Shared" : "Disabled"}</span>
             <span className="hide-mobile">{page.monitors.length} monitor{page.monitors.length === 1 ? "" : "s"}</span>
             <div className="row-actions">
               <button className="icon-button" disabled={!page.enabled} onClick={() => void copy(page)}>{copied === page.id ? "Copied" : "Copy link"}</button>
-              <a className="icon-button" href={pageUrl(page.slug)} target="_blank" rel="noreferrer">Open</a>
+              <a className="icon-button" href={shareUrl(page)} target="_blank" rel="noreferrer">Open</a>
               <button className="icon-button" onClick={() => onEdit(page)}>Edit</button>
               <button className="icon-button danger" disabled={busy} onClick={() => onDelete(page)}>Delete</button>
             </div>
@@ -72,6 +77,7 @@ export function StatusPageDialog({ page, monitors, busy, onClose, onSave }: {
   const [suffix, setSuffix] = useState<string | null>(null);
   const selected = new Map(form.monitors.map((monitor) => [monitor.monitorId, monitor]));
   const slugChanged = page !== null && form.slug !== page.slug;
+  const domainChanged = page?.domain != null && form.domain !== page.domain;
 
   function field<K extends keyof StatusPageInput>(key: K, value: StatusPageInput[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -99,7 +105,7 @@ export function StatusPageDialog({ page, monitors, busy, onClose, onSave }: {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    onSave({ ...form, description: form.description?.trim() || null });
+    onSave({ ...form, description: form.description?.trim() || null, domain: form.domain?.trim() || null });
   }
 
   return (
@@ -117,6 +123,11 @@ export function StatusPageDialog({ page, monitors, busy, onClose, onSave }: {
               </div>
               {form.slug.length > 0 && form.slug.length < SHORT_SLUG_LENGTH && <span className="field-hint warn">Short links are easy to guess. Use Generate to add random characters.</span>}
               {slugChanged && <span className="field-hint warn">Saving stops the old link from working immediately.</span>}
+            </label>
+            <label className="wide">Custom domain <span>(optional)</span>
+              <input maxLength={253} value={form.domain ?? ""} onChange={(e) => field("domain", e.target.value.toLowerCase() || null)} placeholder="status.example.com" inputMode="url" autoCapitalize="off" spellCheck={false} />
+              <span className="field-hint">Serves this page at the root of that domain, alongside its link. In Cloudflare, add the domain to this Worker under Settings → Domains &amp; Routes → Custom Domain.</span>
+              {domainChanged && <span className="field-hint warn">Saving stops {page?.domain} from showing this page.</span>}
             </label>
             <label className="wide">Description <span>(optional)</span><input maxLength={280} value={form.description ?? ""} onChange={(e) => field("description", e.target.value || null)} placeholder="Live status of the services we run for you." /></label>
           </div>

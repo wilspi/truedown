@@ -41,7 +41,7 @@ const TWENTY_FOUR_HOURS = 24 * 60 * 60;
 /** The homepage, or a shared status page with its own monitors and display names. */
 export type StatusScope =
   | { kind: "homepage" }
-  | { kind: "page"; pageId: string; title: string; description: string | null };
+  | { kind: "page"; pageId: string; title: string; description: string | null; customDomain: boolean };
 
 const HOMEPAGE_LISTED = `EXISTS (SELECT 1 FROM settings WHERE key = 'homepage_show_all' AND value = '1')`;
 const HOMEPAGE_MONITOR_IDS = `SELECT id FROM monitors WHERE show_on_homepage = 1 AND ${HOMEPAGE_LISTED}`;
@@ -109,6 +109,7 @@ export async function getPublicStatus(
     siteName: page?.title ?? env.SITE_NAME,
     description: page?.description ?? null,
     listed,
+    customDomain: page?.customDomain ?? false,
     generatedAt: now,
     overallStatus: overallStatus(monitors),
     monitors,

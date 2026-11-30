@@ -40,7 +40,8 @@ export function App() {
   const loadStatus = useCallback(async () => {
     try {
       const response = await fetch(pageSlug ? `/api/pages/${encodeURIComponent(pageSlug)}` : "/api/status");
-      if (response.status === 404 && pageSlug) throw new Error("This status page does not exist or is no longer shared.");
+      // The homepage never 404s; a status page link or a page's own domain can.
+      if (response.status === 404) throw new Error("This status page does not exist or is no longer shared.");
       if (!response.ok) throw new Error("Status data is temporarily unavailable.");
       setStatus(await response.json() as PublicStatusResponse);
       setError(null);
@@ -78,7 +79,11 @@ export function App() {
     void loadStatus();
   }
 
-  if (adminOpen) return <AdminPanel onClose={showStatus} />;
+  // A page's own domain (e.g. status.example.com) shows only that page; the admin API is not served there.
+  const customDomain = status?.customDomain === true;
+  const sharedPage = pageSlug !== null || customDomain;
+
+  if (adminOpen && !customDomain) return <AdminPanel onClose={showStatus} />;
 
   const hidden = status !== null && !status.listed;
 
@@ -86,10 +91,10 @@ export function App() {
     <main className="shell">
       <header className="topbar">
         {/* A shared page does not link to the homepage or the admin area. */}
-        {pageSlug
+        {sharedPage
           ? <span className="brand"><span className="brand-mark"><span /></span>{status?.siteName ?? "Status"}</span>
           : <a className="brand" href="/" aria-label="Status home"><span className="brand-mark"><span /></span>{status?.siteName ?? "TrueDown"}</a>}
-        {!pageSlug && <button className="text-button" type="button" onClick={showAdmin}>Manage</button>}
+        {!sharedPage && <button className="text-button" type="button" onClick={showAdmin}>Manage</button>}
       </header>
 
       {hidden ? (
@@ -120,7 +125,7 @@ export function App() {
           {status && status.monitors.length === 0 && (
             <div className="empty-state">
               <h2>No services yet</h2>
-              <p>{pageSlug ? "Services will appear here once they are added to this page." : "Open Manage to add the first endpoint, or choose which monitors to show on the homepage."}</p>
+              <p>{sharedPage ? "Services will appear here once they are added to this page." : "Open Manage to add the first endpoint, or choose which monitors to show on the homepage."}</p>
             </div>
           )}
           {!status && !error && <div className="monitor-card skeleton" />}

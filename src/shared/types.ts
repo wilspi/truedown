@@ -51,6 +51,8 @@ export interface PublicStatusResponse {
   description: string | null;
   /** False when the homepage is set to hide monitors. */
   listed: boolean;
+  /** True when served on a status page's own domain, where the homepage and admin are unavailable. */
+  customDomain: boolean;
   generatedAt: number;
   overallStatus: MonitorStatus;
   monitors: PublicMonitor[];
@@ -77,6 +79,8 @@ export interface StatusPageMonitorInput {
 
 export interface StatusPageInput {
   slug: string;
+  /** Hostname that serves this page at its root, e.g. status.example.com. */
+  domain: string | null;
   title: string;
   description: string | null;
   enabled: boolean;

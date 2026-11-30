@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import type { AdminMonitor, AuditLogEntry, IncidentSummary, MonitorInput } from "../shared/types";
 import { auditStatement } from "./db/audit";
@@ -14,10 +14,13 @@ import { getPublicStatus, isOnHomepage } from "./status";
 import {
   ConflictError,
   findEnabledPage,
+  findPageByDomain,
+  forgetMappedDomains,
   getSiteSettings,
   getStatusPage,
   listStatusPages,
   pageMonitorName,
+  type PageRow,
   savePageStatements,
   saveSiteSettingsStatement,
 } from "./status-pages";
@@ -53,7 +56,9 @@ interface AuditRow {
   created_at: number;
 }
 
-const app = new Hono<{ Bindings: Env }>();
+type AppEnv = { Bindings: Env; Variables: { domainPage: PageRow | null } };
+
+const app = new Hono<AppEnv>();
 
 // Shared pages are reachable only by link: keep them out of search results and referrers.
 const SHARED_PAGE_HEADERS = { "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" };
@@ -72,7 +77,21 @@ app.use("*", async (c, next) => {
   });
 });
 
+// A hostname mapped to a status page serves only that page: `/api/status` becomes the page,
+// and the homepage, other pages, and the admin API do not exist there.
+app.use("/api/*", async (c, next) => {
+  const page = await findPageByDomain(c.env, new URL(c.req.url).hostname);
+  const path = c.req.path;
+  if (page && path !== "/api/status" && !path.startsWith("/api/status/")) {
+    return c.json({ error: "Not found." }, 404);
+  }
+  c.set("domainPage", page);
+  await next();
+});
+
 app.get("/api/status", async (c) => {
+  const domainPage = c.get("domainPage");
+  if (domainPage) return pageStatus(c, domainPage, true);
   const now = Math.floor(Date.now() / 1000);
   const status = await getPublicStatus(c.env, now);
   return c.json(status, 200, {
@@ -81,6 +100,8 @@ app.get("/api/status", async (c) => {
 });
 
 app.get("/api/status/monitors/:id/checks", async (c) => {
+  const domainPage = c.get("domainPage");
+  if (domainPage) return pageChecks(c, domainPage, c.req.param("id"), true);
   const now = Math.floor(Date.now() / 1000);
   const hour = parseHour(c.req.query("hour"), now);
   const monitorId = c.req.param("id");
@@ -90,30 +111,10 @@ app.get("/api/status/monitors/:id/checks", async (c) => {
   return c.json(details, 200, { "Cache-Control": detailsCacheControl(hour, now) });
 });
 
-app.get("/api/pages/:slug", async (c) => {
-  const page = await findEnabledPage(c.env, c.req.param("slug"));
-  if (!page) return c.json({ error: "Status page not found." }, 404, SHARED_PAGE_HEADERS);
-  const now = Math.floor(Date.now() / 1000);
-  const status = await getPublicStatus(c.env, now, {
-    kind: "page", pageId: page.id, title: page.title, description: page.description,
-  });
-  return c.json(status, 200, {
-    ...SHARED_PAGE_HEADERS,
-    "Cache-Control": "public, max-age=30, stale-while-revalidate=60",
-  });
-});
+app.get("/api/pages/:slug", async (c) => pageStatus(c, await findEnabledPage(c.env, c.req.param("slug")), false));
 
-app.get("/api/pages/:slug/monitors/:id/checks", async (c) => {
-  const now = Math.floor(Date.now() / 1000);
-  const hour = parseHour(c.req.query("hour"), now);
-  const page = await findEnabledPage(c.env, c.req.param("slug"));
-  const monitorId = c.req.param("id");
-  const displayName = page ? await pageMonitorName(c.env, page.id, monitorId) : null;
-  if (!page || displayName === null) return c.json({ error: "Monitor not found." }, 404, SHARED_PAGE_HEADERS);
-  const details = await getHourDetails(c.env, { monitorId, hour, now, admin: false, displayName });
-  if (!details) return c.json({ error: "Monitor not found." }, 404, SHARED_PAGE_HEADERS);
-  return c.json(details, 200, { ...SHARED_PAGE_HEADERS, "Cache-Control": detailsCacheControl(hour, now) });
-});
+app.get("/api/pages/:slug/monitors/:id/checks", async (c) =>
+  pageChecks(c, await findEnabledPage(c.env, c.req.param("slug")), c.req.param("id"), false));
 
 app.use("/api/admin/*", requireAdmin);
 app.use("/api/admin/*", async (c, next) => {
@@ -153,7 +154,7 @@ app.put("/api/admin/settings", async (c) => {
 app.get("/api/admin/pages", async (c) => c.json({ pages: await listStatusPages(c.env) }));
 
 app.post("/api/admin/pages", async (c) => {
-  const input = parseStatusPageInput(await readJsonBody(c.req.raw));
+  const input = parseStatusPageInput(await readJsonBody(c.req.raw), new URL(c.req.url).hostname);
   const id = crypto.randomUUID();
   const now = Math.floor(Date.now() / 1000);
   await c.env.DB.batch([
@@ -162,11 +163,12 @@ app.post("/api/admin/pages", async (c) => {
       action: "page.created",
       entityType: "page",
       entityId: id,
-      details: { title: input.title, slug: input.slug, monitors: input.monitors.length },
+      details: { title: input.title, slug: input.slug, domain: input.domain, monitors: input.monitors.length },
       actorIp: requestIp(c.req.raw),
       createdAt: now,
     }),
   ]);
+  forgetMappedDomains();
   return c.json({ page: await getStatusPage(c.env, id) }, 201);
 });
 
@@ -174,19 +176,21 @@ app.put("/api/admin/pages/:id", async (c) => {
   const id = c.req.param("id");
   const existing = await getStatusPage(c.env, id);
   if (!existing) return c.json({ error: "Status page not found." }, 404);
-  const input = parseStatusPageInput(await readJsonBody(c.req.raw));
+  const input = parseStatusPageInput(await readJsonBody(c.req.raw), new URL(c.req.url).hostname);
   const now = Math.floor(Date.now() / 1000);
   await c.env.DB.batch([
     ...(await savePageStatements(c.env, id, input, now, false)),
     auditStatement(c.env, {
-      action: existing.slug === input.slug ? "page.updated" : "page.link_changed",
+      // A new link or domain stops the old address working, so it is recorded distinctly.
+      action: existing.slug === input.slug && existing.domain === input.domain ? "page.updated" : "page.link_changed",
       entityType: "page",
       entityId: id,
-      details: { title: input.title, enabled: input.enabled, monitors: input.monitors.length },
+      details: { title: input.title, enabled: input.enabled, domain: input.domain, monitors: input.monitors.length },
       actorIp: requestIp(c.req.raw),
       createdAt: now,
     }),
   ]);
+  forgetMappedDomains();
   return c.json({ page: await getStatusPage(c.env, id) });
 });
 
@@ -205,6 +209,7 @@ app.delete("/api/admin/pages/:id", async (c) => {
       actorIp: requestIp(c.req.raw),
     }),
   ]);
+  forgetMappedDomains();
   return c.body(null, 204);
 });
 
@@ -520,6 +525,41 @@ function updateMonitorStatement(
     id,
     input.showOnHomepage ? 1 : 0,
   );
+}
+
+/**
+ * Headers for a status page. Links are unlisted, so they stay out of search results; a page on
+ * its own domain is public by choice and may be indexed.
+ */
+function pageHeaders(onDomain: boolean): Record<string, string> {
+  return onDomain ? { "Referrer-Policy": "no-referrer" } : SHARED_PAGE_HEADERS;
+}
+
+async function pageStatus(c: Context<AppEnv>, page: PageRow | null, onDomain: boolean): Promise<Response> {
+  if (page?.enabled !== 1) return c.json({ error: "Status page not found." }, 404, pageHeaders(onDomain));
+  const now = Math.floor(Date.now() / 1000);
+  const status = await getPublicStatus(c.env, now, {
+    kind: "page", pageId: page.id, title: page.title, description: page.description, customDomain: onDomain,
+  });
+  return c.json(status, 200, {
+    ...pageHeaders(onDomain),
+    "Cache-Control": "public, max-age=30, stale-while-revalidate=60",
+  });
+}
+
+async function pageChecks(
+  c: Context<AppEnv>,
+  page: PageRow | null,
+  monitorId: string,
+  onDomain: boolean,
+): Promise<Response> {
+  const now = Math.floor(Date.now() / 1000);
+  const hour = parseHour(c.req.query("hour"), now);
+  const displayName = page?.enabled === 1 ? await pageMonitorName(c.env, page.id, monitorId) : null;
+  if (!page || displayName === null) return c.json({ error: "Monitor not found." }, 404, pageHeaders(onDomain));
+  const details = await getHourDetails(c.env, { monitorId, hour, now, admin: false, displayName });
+  if (!details) return c.json({ error: "Monitor not found." }, 404, pageHeaders(onDomain));
+  return c.json(details, 200, { ...pageHeaders(onDomain), "Cache-Control": detailsCacheControl(hour, now) });
 }
 
 function detailsCacheControl(hour: number, now: number): string {
